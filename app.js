@@ -21,6 +21,18 @@ window.weddingInviteResult=function(data){
  clearTimeout(pending);if(script)script.remove();form.querySelector('button').disabled=false;
  if(data.error){msg.textContent=data.error;return;}
  const slug=nameField.value.trim().toLowerCase(),code=codeField.value.trim();
+ // Only the authenticated household's letter is returned by Apps Script.
+ const oldLetter=document.querySelector('#household-letter');if(oldLetter)oldLetter.remove();
+ if(data.welcomeLetter&&typeof data.welcomeLetter.body==='string'){
+  const section=document.createElement('section');section.id='household-letter';section.className='cream centered';
+  const inner=document.createElement('div');inner.style.cssText='max-width:760px;margin:0 auto;padding:clamp(24px,5vw,55px);border:3px double #b49b72;background:#fff8ed;color:#3f0013;';
+  const eyebrow=document.createElement('p');eyebrow.className='eyebrow';eyebrow.textContent='A LITTLE NOTE, JUST FOR YOU';
+  const heading=document.createElement('h2');heading.textContent='Dear '+data.welcomeLetter.name+',';
+  inner.append(eyebrow,heading);
+  for(const words of data.welcomeLetter.body.split(/\n\n/)){const paragraph=document.createElement('p');paragraph.textContent=words;paragraph.style.cssText='text-align:left;line-height:1.65;';inner.append(paragraph);}
+  const closing=document.createElement('p');closing.textContent='With all our love,';const sig=document.createElement('p');sig.className='signature';sig.textContent='Aiden & Felicia';inner.append(closing,sig);section.append(inner);
+  document.querySelector('#home').after(section);
+ }
  const invite=document.querySelector('#personal-itinerary');invite.replaceChildren();
  function dayCard(day,weekday,title){const a=document.createElement('article'),d=document.createElement('div'),box=document.createElement('div'),h=document.createElement('h3'),small=document.createElement('small');d.className='day';d.textContent=day+' ';small.textContent=weekday;d.append(small);h.textContent=title;box.append(h);a.append(d,box);invite.append(a);return box;}
  function para(parent,words){const p=document.createElement('p');p.textContent=words;parent.append(p);}
